@@ -1,23 +1,20 @@
-# Install nodejs version 22
-FROM node:20-alpine 
+# Install python version 3.12
+FROM python:3.12-slim 
 
 # Set working directory means (where the commands will be executed)
 WORKDIR /app 
 
-# Copy package.json and package-lock.json to working directory
-COPY package*.json ./ 
-
-# Install depedencies
-RUN npm install
-
 # Copy all files to working directory
 COPY . . 
 
-# Build the project
-RUN npm run build
+# Install uv using pip
+RUN pip install uv 
 
-# Application access port, localhost:3000 or 127.0.0.1:3000 
-EXPOSE 3000 
+# Install all dependencies in a project
+RUN uv sync 
+
+# Application access port, localhost:8000 or 127.0.0.1:8000
+EXPOSE 8000 
 
 # Run the application
-CMD ["npm", "start"] 
+CMD ["uv", "run", "fastapi", "dev", "main.py", "--host", "0.0.0.0"]
